@@ -1,0 +1,4 @@
+# Visual Studio cache and temporary files
+.vs/
+*.suo
+*.user
