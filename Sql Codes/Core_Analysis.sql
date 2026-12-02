@@ -1,3 +1,4 @@
+
 USE p2
 
 -- Leg_Count for each STEP
@@ -10,6 +11,7 @@ FROM dbo.EM_TRANSPORTER
 GROUP BY MANIFEST_TRACKING_NUMBER;
 
 -- CTE FOR EACH STEP
+
 
 WITH CTE1 AS (
 
@@ -39,7 +41,9 @@ ON emm.MANIFEST_TRACKING_NUMBER = mlc.MANIFEST_TRACKING_NUMBER
 
 )
 
+
 -- STEP 1 : Rejection rate by leg-count × quantity band
+
 
 SELECT 
 
@@ -64,6 +68,7 @@ ORDER BY Quantity_Bands
 
 -- STEP 2 : Transit time by leg-count × quantity band
 
+
 SELECT 
 
    Quantity_Bands ,
@@ -87,6 +92,7 @@ ORDER BY Quantity_Bands
 
 -- STEP  3 : Quantity & Waste-Type Discrepancy by Leg-Count 
 
+
 SELECT 
 
    Quantity_Bands ,
@@ -107,7 +113,6 @@ ORDER BY Quantity_Bands
 
 
 -- STEP  4 : State-level multi-leg concentration
-
 
 
 SELECT * , ROUND(CAST(Multi_Leg_Count AS float)/Total_Shipments *100,3) AS Multi_Leg_Perct
@@ -132,9 +137,8 @@ ORDER BY Multi_Leg_Perct DESC
 
 
 -- STEP  5 : Monthly rejection rate for python use and 3 month forecasting
-
-
  
+
 SELECT
 
     YEAR(TRY_CONVERT(DATE, SHIPPED_DATE, 112)) AS Shipped_Year,
@@ -143,11 +147,23 @@ SELECT
 
     COUNT(*) AS Total_Shipment,
 
-    SUM( CASE WHEN REJECTION='Y' THEN 1 ELSE 0 END) AS Rejection_Count
+    SUM( CASE WHEN REJECTION='Y' THEN 1 ELSE 0 END) AS Rejection_Count,
+    CASE 
+    WHEN mlc.Leg_Count > 1 THEN 'Multi-leg' 
+    ELSE 'Single-leg' 
+    END AS Leg_Type
 
 FROM EM_MANIFEST
 
 GROUP BY YEAR(TRY_CONVERT(DATE, SHIPPED_DATE, 112)) ,
-    MONTH(TRY_CONVERT(DATE, SHIPPED_DATE, 112))
-HAVING YEAR(TRY_CONVERT(DATE, SHIPPED_DATE, 112)) >2000 
+    MONTH(TRY_CONVERT(DATE, SHIPPED_DATE, 112)) ,
+    CASE 
+    WHEN mlc.Leg_Count > 1 THEN 'Multi-leg' 
+    ELSE 'Single-leg' 
+    END
+HAVING YEAR(TRY_CONVERT(DATE, SHIPPED_DATE, 112)) >= 2018
+   AND NOT (
+        YEAR(TRY_CONVERT(DATE, SHIPPED_DATE, 112)) = 2026
+        AND MONTH(TRY_CONVERT(DATE, SHIPPED_DATE, 112)) = 8
+   )
 ORDER BY SHIPPED_YEAR , SHIPPED_MONTH
