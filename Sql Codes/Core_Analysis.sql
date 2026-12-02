@@ -1,9 +1,21 @@
 USE p2
 
+-- Leg_Count for each STEP
+
+SELECT 
+    MANIFEST_TRACKING_NUMBER,
+    COUNT(*) AS Leg_Count
+INTO dbo.Manifest_LegCount
+FROM dbo.EM_TRANSPORTER
+GROUP BY MANIFEST_TRACKING_NUMBER;
+
+-- CTE FOR EACH STEP
+
 WITH CTE1 AS (
 
 SELECT 
-
+    
+    emm.MANIFEST_TRACKING_NUMBER,
     CASE
     WHEN TRY_CONVERT(FLOAT, emm.TOTAL_QUANTITY_TONS) >= 0 AND TRY_CONVERT(FLOAT, emm.TOTAL_QUANTITY_TONS) < 1 THEN '0-1 ton'
     WHEN TRY_CONVERT(FLOAT, emm.TOTAL_QUANTITY_TONS) < 5 THEN '1-5 tons'
@@ -27,10 +39,7 @@ ON emm.MANIFEST_TRACKING_NUMBER = mlc.MANIFEST_TRACKING_NUMBER
 
 )
 
-
 -- STEP 1 : Rejection rate by leg-count × quantity band
-
-
 
 SELECT 
 
@@ -51,8 +60,6 @@ SELECT
 FROM CTE1
 GROUP BY Quantity_Bands , Leg_Type
 ORDER BY Quantity_Bands 
-
-
 
 
 -- STEP 2 : Transit time by leg-count × quantity band
@@ -77,5 +84,52 @@ FROM CTE1
 GROUP BY Quantity_Bands , Leg_Type
 ORDER BY Quantity_Bands
 
+
 -- STEP  3 : Quantity & Waste-Type Discrepancy by Leg-Count 
+
+SELECT 
+
+   Quantity_Bands ,
+
+   Leg_Type,
+
+   COUNT( DISTINCT c.MANIFEST_TRACKING_NUMBER) AS Total_Shipment,
+
+   COUNT(DISTINCT CASE WHEN ewl.QUANTITY_DISCREPANCY ='Y' THEN ewl.MANIFEST_TRACKING_NUMBER END) AS Quantity_Discrepency,
+
+   COUNT(DISTINCT CASE WHEN ewl.WASTE_TYPE_DISCREPANCY ='Y' THEN ewl.MANIFEST_TRACKING_NUMBER END) AS Waste_Type_Discrepency
+
+FROM CTE1 c
+JOIN EM_WASTE_LINE ewl
+ON c.MANIFEST_TRACKING_NUMBER = ewl.MANIFEST_TRACKING_NUMBER 
+GROUP BY Quantity_Bands , Leg_Type
+ORDER BY Quantity_Bands
+
+
+-- STEP  4 : State-level multi-leg concentration
+
+
+
+SELECT * , ROUND(CAST(Multi_Leg_Count AS float)/Total_Shipments *100,3) AS Multi_Leg_Perct
+FROM(
+SELECT 
+    
+    emm.GENERATOR_LOCATION_STATE AS STATES,
+
+    COUNT(* ) AS Total_Shipments,
+
+    SUM( CASE WHEN mlc.Leg_Count > 1 THEN 1 ELSE 0 END) AS Multi_Leg_Count
+
+FROM EM_MANIFEST emm
+JOIN Manifest_LegCount mlc
+ON emm.MANIFEST_TRACKING_NUMBER = mlc.MANIFEST_TRACKING_NUMBER 
+
+GROUP BY emm.GENERATOR_LOCATION_STATE
+HAVING COUNT(*) >1000 AND emm.GENERATOR_LOCATION_STATE IS NOT NULL
+
+) AS A
+ORDER BY Multi_Leg_Perct DESC
+
+
+-- STEP  5 : Monthly rejection rate for python use and 3 month forecasting
 
