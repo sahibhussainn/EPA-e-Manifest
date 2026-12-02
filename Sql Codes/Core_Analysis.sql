@@ -136,7 +136,7 @@ HAVING COUNT(*) >1000 AND emm.GENERATOR_LOCATION_STATE IS NOT NULL
 ORDER BY Multi_Leg_Perct DESC
 
 
--- STEP  5 : Monthly rejection rate for python use and 3 month forecasting
+-- STEP  5 : Monthly rejection rate for python use and 3 month forecasting with both leg  type category 
  
 
 SELECT
@@ -153,7 +153,9 @@ SELECT
     ELSE 'Single-leg' 
     END AS Leg_Type
 
-FROM EM_MANIFEST
+FROM EM_MANIFEST emm
+JOIN Manifest_LegCount mlc
+ON emm.MANIFEST_TRACKING_NUMBER = mlc.MANIFEST_TRACKING_NUMBER 
 
 GROUP BY YEAR(TRY_CONVERT(DATE, SHIPPED_DATE, 112)) ,
     MONTH(TRY_CONVERT(DATE, SHIPPED_DATE, 112)) ,
@@ -161,7 +163,7 @@ GROUP BY YEAR(TRY_CONVERT(DATE, SHIPPED_DATE, 112)) ,
     WHEN mlc.Leg_Count > 1 THEN 'Multi-leg' 
     ELSE 'Single-leg' 
     END
-HAVING YEAR(TRY_CONVERT(DATE, SHIPPED_DATE, 112)) >= 2018
+HAVING YEAR(TRY_CONVERT(DATE, SHIPPED_DATE, 112)) >= 2022
    AND NOT (
         YEAR(TRY_CONVERT(DATE, SHIPPED_DATE, 112)) = 2026
         AND MONTH(TRY_CONVERT(DATE, SHIPPED_DATE, 112)) = 8
