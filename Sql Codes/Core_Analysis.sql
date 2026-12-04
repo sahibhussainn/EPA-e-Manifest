@@ -92,6 +92,10 @@ ORDER BY Quantity_Bands
 
 -- STEP  3 : Quantity & Waste-Type Discrepancy by Leg-Count 
 
+SELECT * , ROUND((CAST(Quantity_Discrepency_Count AS FLOAT) / Total_Shipment_Count) * 100 ,2) AS Quantity_Discrepancy_Pct,
+ROUND((CAST(Waste_Type_Discrepency_Count AS FLOAT) / Total_Shipment_Count) * 100 ,2) AS Waste_Type_Discrepancy_Pct
+FROM
+(
 
 SELECT 
 
@@ -99,18 +103,19 @@ SELECT
 
    Leg_Type,
 
-   COUNT( DISTINCT c.MANIFEST_TRACKING_NUMBER) AS Total_Shipment,
+   COUNT( DISTINCT c.MANIFEST_TRACKING_NUMBER) AS Total_Shipment_Count,
 
-   COUNT(DISTINCT CASE WHEN ewl.QUANTITY_DISCREPANCY ='Y' THEN ewl.MANIFEST_TRACKING_NUMBER END) AS Quantity_Discrepency,
+   COUNT(DISTINCT CASE WHEN ewl.QUANTITY_DISCREPANCY ='Y' THEN ewl.MANIFEST_TRACKING_NUMBER END) AS Quantity_Discrepency_Count ,
 
-   COUNT(DISTINCT CASE WHEN ewl.WASTE_TYPE_DISCREPANCY ='Y' THEN ewl.MANIFEST_TRACKING_NUMBER END) AS Waste_Type_Discrepency
+   COUNT(DISTINCT CASE WHEN ewl.WASTE_TYPE_DISCREPANCY ='Y' THEN ewl.MANIFEST_TRACKING_NUMBER END) AS Waste_Type_Discrepency_Count
 
 FROM CTE1 c
-JOIN EM_WASTE_LINE ewl
+LEFT JOIN EM_WASTE_LINE ewl
 ON c.MANIFEST_TRACKING_NUMBER = ewl.MANIFEST_TRACKING_NUMBER 
 GROUP BY Quantity_Bands , Leg_Type
-ORDER BY Quantity_Bands
+) AS subquery_count1
 
+ORDER BY Quantity_Bands
 
 -- STEP  4 : State-level multi-leg concentration
 
