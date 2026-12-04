@@ -1,0 +1,9 @@
+﻿Quantity_Bands,Leg_Type,Total_Shipment,Rejection_Count,Rejection_Rate
+0-1 ton,Multi-leg,4607380,3054,0.0663
+0-1 ton,Single-leg,4933248,4892,0.0992
+1-5 tons,Multi-leg,656747,1359,0.2069
+1-5 tons,Single-leg,1170234,2721,0.2325
+20+ tons,Multi-leg,162880,781,0.4795
+20+ tons,Single-leg,1484810,4437,0.2988
+5-20 tons,Multi-leg,331905,2766,0.8334
+5-20 tons,Single-leg,1901954,8272,0.4349

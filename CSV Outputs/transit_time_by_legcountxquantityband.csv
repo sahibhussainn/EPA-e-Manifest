@@ -1,0 +1,9 @@
+﻿Quantity_Bands,Leg_Type,Total_Shipment,Avg_Transit_Days
+0-1 ton,Multi-leg,4607380,16
+0-1 ton,Single-leg,4933248,9
+1-5 tons,Multi-leg,656747,14
+1-5 tons,Single-leg,1170234,4
+20+ tons,Multi-leg,162880,15
+20+ tons,Single-leg,1484810,1
+5-20 tons,Multi-leg,331905,15
+5-20 tons,Single-leg,1901954,2

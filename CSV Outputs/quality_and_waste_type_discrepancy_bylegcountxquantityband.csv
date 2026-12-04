@@ -1,0 +1,9 @@
+﻿Quantity_Bands,Leg_Type,Total_Shipment_Count,Quantity_Discrepency_Count,Waste_Type_Discrepency_Count,Quantity_Discrepancy_Pct,Waste_Type_Discrepancy_Pct
+0-1 ton,Multi-leg,4607380,11216,4611,0.24,0.1
+0-1 ton,Single-leg,4933248,56047,7560,1.14,0.15
+1-5 tons,Multi-leg,656747,4596,2710,0.7,0.41
+1-5 tons,Single-leg,1170234,39876,6593,3.41,0.56
+20+ tons,Multi-leg,162880,8221,475,5.05,0.29
+20+ tons,Single-leg,1484810,68113,5947,4.59,0.4
+5-20 tons,Multi-leg,331905,10347,2865,3.12,0.86
+5-20 tons,Single-leg,1901954,93147,11492,4.9,0.6
