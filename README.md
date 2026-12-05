@@ -1,201 +1,135 @@
-# Multi-Transporter Shipment Patterns, Transit-Time & Operational Risk Analysis
+# Hazardous Waste Shipment Risk Analysis
 
-## Project Overview
+**Does routing hazardous waste through multiple transporters make a shipment riskier — or is that explained by shipment size and geography instead?**
 
-Hazardous waste does not always travel from its generator to its final destination through a single transportation company. Some shipments involve multiple transporters, with different companies handling the shipment at different stages of its journey.
-
-This project explores that aspect of hazardous waste transportation using the US Environmental Protection Agency's (EPA) e-Manifest public dataset.
-
-The main objective is to understand whether the number of transporters recorded against a shipment is associated with differences in transit time, rejection rates and shipment discrepancies.
-
-Rather than treating every manifest as an isolated transaction, the analysis looks at transporter involvement as a part of the wider shipment journey.
-
-## Business Problem
-
-When a hazardous waste shipment involves multiple transporters, coordinating its movement can become more complex. However, having multiple transporters does not automatically mean that a shipment will take longer or encounter more problems.
-
-This raises several operational questions:
-
-- Do shipments involving multiple transporters take longer to reach their destination?
-- How do rejection rates differ between shipments involving one transporter and those involving multiple transporters?
-- Are quantity and waste-type discrepancies more common at particular transporter counts?
-- Do these patterns vary across generators, states and waste categories?
-- Can historical shipment patterns help forecast future multi-transporter shipment volumes?
-
-The purpose is to identify meaningful relationships in the data and translate them into useful operational insights.
-
-## Research Objectives
-
-1. Measure how frequently hazardous waste manifests involve multiple recorded transporters.
-2. Examine the distribution of transporter counts per manifest.
-3. Calculate shipment transit time using shipped and received dates.
-4. Compare transit-time patterns across different transporter counts.
-5. Investigate rejection and discrepancy rates across single-transporter and multi-transporter shipments.
-6. Identify variations across generators, geographical regions and waste categories.
-7. Use statistical methods to investigate whether observed differences remain after accounting for available shipment characteristics.
-8. Explore whether monthly multi-transporter shipment volumes can be forecast reliably.
-
-## Dataset
-
-**Source:** US EPA — e-Manifest Public Data Extract
-
-Official resources:
-
-- [EPA e-Manifest](https://www.epa.gov/e-manifest)
-- [Public Data Export](https://rcrapublic.epa.gov/rcra-public-export/?outputType=CSV)
-- [EPA e-Manifest Documentation](https://usepa.github.io/e-manifest/)
-
-The project uses several related datasets, particularly:
-
-| Dataset | Purpose |
-|---|---|
-| EM_MANIFEST | Shipment dates, generator details, designated facilities, status and rejection information |
-| EM_TRANSPORTER | Transporter identification, transporter sequence and days in possession |
-| EM_WASTE_LINE | Waste descriptions, quantities, waste codes and discrepancy information |
-| EM_REJECTION | Rejection-related records and associated details |
-
-The datasets are related through manifest tracking numbers. Their relationships must be handled carefully because one manifest can contain multiple transporter records and multiple waste-line records.
-
-**Data scope:** The analysis will use the available public data extract. Record counts, date coverage, completeness and unique manifest counts will be validated before final results are reported.
-
-## Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| SQL Server / T-SQL | Data staging, validation, multi-table joins, transporter-count calculations and analytical table creation |
-| Python | Exploratory analysis and preparation of analytical datasets |
-| Pandas & NumPy | Data manipulation and numerical analysis |
-| SciPy | Statistical hypothesis testing |
-| Statsmodels | Logistic regression and time-series analysis |
-| Microsoft Excel | Operational reporting and analytical scorecards |
-| Power Query | Importing and refreshing analytical outputs |
-| Pivot Tables & Excel Formulas | Performance summaries, comparisons and exception indicators |
-| VBA | Automating repetitive Excel reporting tasks |
-| Power Automate | Optional automated notifications based on defined reporting thresholds |
-
-## Analytical Methodology
-
-### 1. Data Preparation and Validation
-
-- Load the required EPA datasets into SQL Server.
-- Validate manifest identifiers and duplicate records.
-- Check missing values and date consistency.
-- Examine the relationship between manifests, transporters and waste lines.
-- Prevent record multiplication when combining one-to-many tables.
-- Create separate analytical tables at the appropriate level of detail.
-
-### 2. Multi-Transporter Analysis
-
-Calculate the number of recorded transporter entries associated with each manifest.
-
-Classify shipments into groups based on transporter count, such as:
-
-- Single-transporter shipments
-- Two-transporter shipments
-- Three-transporter shipments
-- Shipments involving four or more transporters
-
-Examine how frequently each group occurs and how transporter involvement varies across shipment characteristics.
-
-### 3. Transit-Time Analysis
-
-Calculate overall shipment transit time:
-
-**Transit Time = Received Date − Shipped Date**
-
-Compare transit-time distributions across transporter-count groups.
-
-Investigate differences by state, generator, waste category and shipment characteristics where the available data supports the comparison.
-
-This measures the overall manifest journey, not the duration of each individual transporter leg.
-
-### 4. Rejection and Discrepancy Analysis
-
-Investigate the relationship between transporter count and:
-
-- Manifest rejection rates.
-- Quantity discrepancy rates.
-- Waste-type discrepancy rates.
-
-Compare single-transporter and multi-transporter shipments.
-
-Use appropriate statistical tests to determine whether observed differences are statistically significant.
-
-### 5. Statistical Analysis
-
-Use statistical methods to move beyond simple comparisons.
-
-Potential methods include:
-
-- Descriptive statistics.
-- Chi-square tests of independence.
-- Comparison of transit-time distributions.
-- Logistic regression for rejection and discrepancy outcomes.
-- Multivariate analysis to account for available shipment characteristics.
-
-The analysis will distinguish between statistical associations and causal relationships.
-
-### 6. Time-Series Analysis and Forecasting
-
-Aggregate historical shipment records into monthly time series.
-
-Investigate:
-
-- Changes in multi-transporter shipment volumes.
-- Monthly and seasonal patterns.
-- Changes in the proportion of multi-transporter shipments.
-- Potential future shipment volumes.
-
-Use seasonal decomposition and SARIMAX only if the historical data has sufficient coverage and a forecasting model performs better than an appropriate baseline.
-
-### 7. Excel Reporting and Automation
-
-Prepare an Excel-based reporting solution containing:
-
-- Transporter-count summaries.
-- Transit-time comparisons.
-- Rejection and discrepancy scorecards.
-- Generator and geographical breakdowns.
-- Monthly shipment trends.
-- Forecast outputs, if validated.
-- Exception indicators for unusual changes in shipment patterns.
-
-Power Query and VBA will support repeatable data refresh and report preparation. Power Automate may be used for notifications when defined operational thresholds are exceeded.
-
-## Expected Business Value
-
-The analysis aims to provide a clearer understanding of how transporter involvement relates to hazardous waste shipment performance.
-
-Potential applications include:
-
-- Identifying shipment categories with longer transit times.
-- Understanding how multi-transporter shipments are distributed geographically.
-- Comparing shipment outcomes across transporter-count groups.
-- Highlighting unusual rejection or discrepancy patterns.
-- Supporting workload planning through historical shipment-volume analysis.
-- Providing repeatable operational reporting for shipment monitoring.
-
-These are potential decision-support applications, not claims of proven cost savings or improved environmental compliance.
-
-## Important Limitations
-
-- Multiple transporter records indicate multiple recorded transporters, not necessarily independently verified physical handoffs.
-- The available data does not establish the exact duration of every individual transporter leg.
-- Rejection and discrepancy associations do not establish which party was responsible.
-- Differences between transporter-count groups may be influenced by other factors, including waste category, shipment characteristics and geography.
-- The public dataset does not provide actual transporter capacity or facility capacity.
-- Forecasting performance will depend on historical data quality, time-series characteristics and out-of-sample validation.
-
-## Project Status
-
-**Status: In Progress**
-
-The project will be developed in stages, beginning with data validation and SQL-based analytical modelling, followed by statistical investigation, forecasting feasibility assessment and Excel reporting automation.
-
-Final findings and model performance will be documented after the analysis has been completed.
+A historical, diagnostic analysis of real U.S. EPA e-Manifest hazardous waste shipment records, built end-to-end with SQL Server, Python, and Excel.
 
 ---
 
-**Project Focus:** Operations Analytics | Supply Chain & Transportation | Environmental Services
+## Business Problem
 
-**Primary Research Theme:** Understanding the relationship between transporter involvement, shipment transit time and operational quality in hazardous waste transportation.
+![Business Problem](Ouput%20Images/business_problem.png)
+
+Hazardous waste shipments don't always move through a single transporter — some pass through two, three, or more companies before reaching their destination. On the surface, more transporters sounds like more risk: more handoffs, more coordination, more chances for something to go wrong.
+
+This project tests that assumption directly against the data: does shipping hazardous waste through multiple transporters make a shipment more likely to be rejected or delayed — or does that risk actually depend on how large the shipment is and where it's headed?
+
+**Data source:** US EPA e-Manifest Public Data Extract — [rcrapublic.epa.gov](https://rcrapublic.epa.gov/rcra-public-export/?outputType=CSV)
+
+---
+
+## Findings
+
+Across the full dataset, the overall rejection rate is **0.19%**, **37.77%** of all shipments use multiple transporters, and multi-leg shipments take on average **9.96 days longer** to arrive than single-leg shipments.
+
+**1. Multiple transporters always slow delivery down**, regardless of shipment size:
+
+| Shipment Size | Multi-leg (avg days) | Single-leg (avg days) |
+|---|---|---|
+| 0–1 ton | 16.47 | 8.97 |
+| 1–5 tons | 14.35 | 4.99 |
+| 5–20 tons | 15.02 | 1.89 |
+| 20+ tons | 15.90 | 1.72 |
+
+**2. Whether multiple transporters raise rejection risk depends entirely on shipment size.** For small shipments, multi-leg is actually *safer*. For shipments over 5 tons, multi-leg is *riskier* — in the 5–20 ton band, nearly double the rejection rate:
+
+| Shipment Size | Multi-leg Rejection % | Single-leg Rejection % |
+|---|---|---|
+| 0–1 ton | 0.0663% | 0.0992% |
+| 1–5 tons | 0.2069% | 0.2325% |
+| 5–20 tons | 0.8334% | 0.4349% |
+| 20+ tons | 0.4795% | 0.2988% |
+
+**3. Multi-leg shipments have fewer quantity and waste-type record discrepancies than single-leg shipments** across most size bands — the opposite of what more handoffs would suggest:
+
+| Shipment Size | Multi-leg Qty Discrepancy | Single-leg Qty Discrepancy |
+|---|---|---|
+| 0–1 ton | 0.24% | 1.14% |
+| 1–5 tons | 0.70% | 3.41% |
+| 5–20 tons | 3.12% | 4.90% |
+| 20+ tons | 5.05% | 4.59% |
+
+**4. Using multiple transporters is mostly forced by geography, not business choice.** Remote, non-mainland locations rely on multi-leg shipping almost universally, while large mainland states mostly use a single transporter:
+
+- Guam — 97.8% multi-leg
+- Hawaii — 97.7% multi-leg
+- Alaska — 96.9% multi-leg
+- Puerto Rico — 86.5% multi-leg
+- Texas — 19.0% multi-leg, Indiana — 20.1%, Ohio — 22.0%
+
+**5. Monthly rejection-rate patterns show real seasonality, not noise.** A seasonal decomposition of both series confirms a repeating yearly pattern underneath the trend, which justified building a proper time-series forecast rather than a simple average.
+
+![Seasonal Decomposition — Multi-leg](Ouput%20Images/Seasonal_Decompose(Multi).png)
+![Seasonal Decomposition — Single-leg](Ouput%20Images/Seasonal_Decompose(Single).png)
+
+**6. A 3-month SARIMAX forecast was built for both rejection-rate series**, confirming the single-leg rate has been on a clear downward trend since 2022, while the multi-leg rate has stayed comparatively flatter and noisier — visible in the wider confidence band on its forecast tail.
+
+![SARIMAX Forecast](Ouput%20Images/SARIMAX_Forecast.png)
+
+---
+
+## Why This Happens
+
+- **Delivery is slower with multiple transporters** because each handoff requires the next transporter to receive and process the shipment before continuing — this adds mechanical waiting time at every stage.
+- **Large shipments face more handling risk per transfer.** Moving a bigger load between transporters involves more physical handling and coordination, while small shipments don't carry enough bulk or complexity for that risk to surface — and may even benefit from the extra checks each handoff brings.
+- **More transporters likely means more checkpoints.** Each leg adds its own verification step, which plausibly explains why quantity and waste-type discrepancies are caught and corrected more often before becoming a permanent record error.
+- **Geography drives multi-leg shipping, not operational preference.** Remote locations like Guam, Hawaii, and Alaska often have no direct single-transporter route, while mainland states can usually be reached in one leg — so companies there default to it.
+
+---
+
+## Recommendation
+
+1. Don't discourage or restrict multi-transporter shipping broadly — it's largely unavoidable due to geography, and it's actually associated with fewer paperwork discrepancies overall.
+2. Add an extra compliance review step specifically for large shipments (5+ tons) using multiple transporters — this is the one combination where real added risk shows up in the data.
+3. Set realistic delivery-time expectations for multi-transporter routes; the ~10-day average delay is a structural feature of this routing pattern, not an inefficiency to fix.
+4. Keep monitoring the rejection-rate forecast and the automated alert built for this project to catch any future widening of the gap between single- and multi-transporter risk.
+
+---
+
+## Dashboard
+
+![Dashboard](Ouput%20Images/dashboard.png)
+
+A single-page Excel dashboard built on top of the SQL analysis, with:
+- 4 KPI cards (Overall Rejection Rate, Multi-Leg Share of Shipments, Multi-leg vs Single-leg Transit Time Gap, and a Year-sliced Rejection Rate)
+- Interactive slicers for Quantity Band, Leg Type, and Shipped Year
+- 6 charts covering rejection rate, transit time, monthly trend with forecast, quantity/waste-type discrepancy, and state-level concentration
+- A one-click VBA refresh button that updates every Power Query connection and pivot table in a single action
+
+---
+
+## Tech Stack & Methodology
+
+| Stage | Tool | What it did |
+|---|---|---|
+| Data staging & core analysis | SQL Server / T-SQL | Loaded and joined 15.2M+ manifest records with transporter and waste-line tables; built the leg-count classification and all four core findings |
+| Time-series modeling | Python (Pandas, statsmodels) | Built monthly rejection-rate series for both leg types, ran seasonal decomposition to confirm real seasonality, then forecasted 3 months ahead with SARIMAX |
+| Reporting | Excel (Power Query, Pivot Tables, DAX-style formulas) | Imported the SQL outputs, built 6 pivot-backed charts and 4 KPI cards, connected slicers across shared data sources |
+| Automation | Excel VBA | One-click macro refreshes all Power Query connections and pivot tables |
+| Monitoring | Power Automate | A scheduled flow checks the rejection rate against a threshold and sends an alert, demonstrating how this analysis could feed an ongoing monitoring process |
+
+**A note on framing:** this is a one-time, historical analysis built on a static downloaded extract of EPA data — not a live production pipeline. The SQL analysis is the core, organic finding of this project. The Python forecasting, Excel automation, and Power Automate alert were deliberately added on top to demonstrate a complete, realistic analyst toolkit, not because the business question required them.
+
+---
+
+## Repository Structure
+
+```
+├── Sql Codes/              → Data ingestion and core analysis scripts
+├── Python Codes/           → Monthly time-series notebook (seasonal decomposition + SARIMAX)
+├── CSV Outputs/            → Clean analytical outputs exported from SQL, feeding the Excel dashboard
+├── Excel Sheet/            → Full reporting workbook (pivots, dashboard, VBA macro)
+├── Ouput Images/           → Screenshots used in this README
+└── README.md
+```
+
+## Limitations
+
+- Multiple transporter records reflect multiple recorded transporters on a manifest, not independently verified physical handoffs.
+- Rejection and discrepancy associations do not establish which party was responsible.
+- Differences between leg-count groups may be influenced by factors beyond what's in this dataset (e.g. facility capacity, contractual terms).
+- The SARIMAX forecast carries wide confidence intervals, especially for the multi-leg series — it should be read as a directional signal, not a precise prediction.
+
+---
+
+**GitHub:** [github.com/sahibhussainn/Hazardous-Waste-Shipment-Risk-Analysis](https://github.com/sahibhussainn/Hazardous-Waste-Shipment-Risk-Analysis)
